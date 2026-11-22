@@ -15,7 +15,6 @@ final class OverlayManager: ObservableObject {
 
     @Published var isOverlayEnabled: Bool = false {
         didSet {
-            NSLog("[OverlayManager] Overlay enabled state changed: %@", isOverlayEnabled ? "on" : "off")
             onOverlayStateChange?(isOverlayEnabled)
             if isOverlayEnabled {
                 rebuildWindows()
@@ -45,7 +44,6 @@ final class OverlayManager: ObservableObject {
         shakeDetector = detector
         detector.onShake = { [weak self] in
             guard let self else { return }
-            NSLog("[OverlayManager] Shake callback received; current overlay state=%@", self.isOverlayEnabled ? "on" : "off")
             (NSApp.delegate as? AppDelegate)?.flashStatusItem()
             self.isOverlayEnabled.toggle()
         }
@@ -181,7 +179,6 @@ final class OverlayManager: ObservableObject {
     
     private func beginModifierPeek(whileHolding modifier: NSEvent.ModifierFlags) {
         guard !isOverlayEnabled else { return }
-        NSLog("[OverlayManager] Starting modifier peek")
         (NSApp.delegate as? AppDelegate)?.flashStatusItem()
         isOverlayEnabled = true
         modifierPeekTimer?.invalidate()
@@ -194,7 +191,6 @@ final class OverlayManager: ObservableObject {
                 timer.invalidate()
                 self.modifierPeekTimer = nil
                 self.isOverlayEnabled = false
-                NSLog("[OverlayManager] Modifier released; ending peek")
             }
         }
     }
@@ -218,7 +214,6 @@ final class OverlayManager: ObservableObject {
             guard isOverlayEnabled, !isCornerEffectSuppressed else { return }
             isCornerEffectSuppressed = true
             isOverlayEnabled = false
-            NSLog("[OverlayManager] Corner entered; temporarily suppressing the overlay effect")
         } else {
             restoreCornerSuppressedEffect()
         }
@@ -228,7 +223,6 @@ final class OverlayManager: ObservableObject {
         guard isCornerEffectSuppressed else { return }
         isCornerEffectSuppressed = false
         isOverlayEnabled = true
-        NSLog("[OverlayManager] Corner exited; restoring the overlay effect")
     }
 
     func repositionOverlaysBelowActiveWindow(force: Bool = false) {

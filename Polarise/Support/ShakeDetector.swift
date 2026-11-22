@@ -34,11 +34,9 @@ final class ShakeDetector {
 
     func start() {
         stop()
-        NSLog("[ShakeDetector] Starting cursor monitor; enabled=%@", settings?.shakeEnabled == true ? "yes" : "no")
         monitor = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
             self?.handleMouseMoved()
         }
-        NSLog("[ShakeDetector] Global mouseMoved monitor %@", monitor == nil ? "FAILED to install" : "installed")
     }
 
     func stop() {
@@ -51,7 +49,6 @@ final class ShakeDetector {
 
     private func handleMouseMoved() {
         guard let settings else {
-            NSLog("[ShakeDetector] Missing settings; ignoring cursor samples")
             return
         }
         guard settings.shakeEnabled else {
@@ -72,13 +69,11 @@ final class ShakeDetector {
         let minimumSpeed = 150 + strictness * 300
         let reversals = qualifyingReversals(minimumDistance: minimumDistance, minimumSpeed: minimumSpeed)
         if now - lastDiagnosticTime >= 1 {
-            NSLog("[ShakeDetector] Sampling x=%.1f reversals=%d/%d enabled=YES sensitivity=%.2f", Double(buffer.last?.x ?? 0), reversals, Self.requiredReversals, sensitivity)
             lastDiagnosticTime = now
         }
         guard reversals >= Self.requiredReversals else { return }
 
         guard NSEvent.pressedMouseButtons == 0 else {
-            NSLog("[ShakeDetector] Shake pattern detected but ignored: mouse button is held")
             return
         }
 
@@ -89,12 +84,10 @@ final class ShakeDetector {
         let isPeekGesture = !peekModifier.isEmpty && currentModifiers.contains(peekModifier)
 
         guard isPeekGesture || requiredModifiers.isEmpty || currentModifiers == requiredModifiers else {
-            NSLog("[ShakeDetector] Shake pattern detected but required modifiers do not match (toggle=%lu peek=%lu current=%lu)", requiredModifiers.rawValue, peekModifier.rawValue, currentModifiers.rawValue)
             return
         }
         guard now - lastTriggerTime >= Self.cooldown else { return }
 
-        NSLog("[ShakeDetector] Shake recognized; action=%@", isPeekGesture ? "peek" : "toggle")
         lastTriggerTime = now
         buffer.removeAll(keepingCapacity: true)
         DispatchQueue.main.async { [weak self] in

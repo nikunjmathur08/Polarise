@@ -111,7 +111,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         ]
         manager.loadAndRegisterAll()
-        NSLog("[Polarise] Loaded saved keyboard shortcuts")
     }
     
     @objc private func handleMouseClick(_ sender: NSStatusBarButton) {
