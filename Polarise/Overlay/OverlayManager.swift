@@ -273,15 +273,14 @@ final class OverlayManager: ObservableObject {
         }
         
         // App groups: resolve every peer bundleID to running PIDs
-        if !activeBundleID.isEmpty {
-            let groupBundleIDs = settings.groupMembers(for: activeBundleID)
-            for peerID in groupBundleIDs where peerID != activeBundleID {
-                for app in NSWorkspace.shared.runningApplications
-                    where app.bundleIdentifier == peerID {
-                    sharpPIDs.insert(app.processIdentifier)
-                }
+        let groupPeers = activeBundleID.isEmpty ? [] : settings.groupPeers(for: activeBundleID)
+        for peerID in groupPeers {
+            for app in NSWorkspace.shared.runningApplications
+                where app.bundleIdentifier == peerID {
+                sharpPIDs.insert(app.processIdentifier)
             }
         }
+        let keepsMultipleWindowsSharp = settings.appWideFocus || !groupPeers.isEmpty
         
         // --- Walk windowInfoList front-to-back for a contiguous run ---
         var lastSharpWindowNumber: Int? = nil
@@ -304,6 +303,9 @@ final class OverlayManager: ObservableObject {
                 // This window belongs to a sharp app — extend the run
                 if let winNum = info[kCGWindowNumber as String] as? Int {
                     lastSharpWindowNumber = winNum
+                    if !keepsMultipleWindowsSharp {
+                        break
+                    }
                 }
             } else {
                 // First window outside the sharp set — stop the contiguous run
