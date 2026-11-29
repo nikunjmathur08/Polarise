@@ -374,7 +374,9 @@ final class OverlayManager: ObservableObject {
                 continue
             }
             
-            if ownerName == "WindowManager" && layer == 14 {
+            // WindowManager uses layer 14 for Mission Control and layer 19
+            // for the App Exposé shield on current macOS versions.
+            if ownerName == "WindowManager" && (layer == 14 || layer == 19) {
                 return true
             }
         }
