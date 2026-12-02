@@ -10,6 +10,12 @@ import AppKit
 import Combine
 
 final class OverlayWindow: NSWindow {
+    private static let edgeBleed: CGFloat = 2
+
+    static func frame(for screen: NSScreen) -> NSRect {
+        screen.frame.insetBy(dx: -edgeBleed, dy: -edgeBleed)
+    }
+
     private let settings: OverlaySettings
     private var cancellables = Set<AnyCancellable>()
     private let rootView = NSView()
@@ -24,7 +30,7 @@ final class OverlayWindow: NSWindow {
         self.settings = settings
         
         super.init(
-            contentRect: screen.frame,
+            contentRect: Self.frame(for: screen),
             styleMask: .borderless,
             backing: .buffered,
             defer: false
@@ -38,7 +44,7 @@ final class OverlayWindow: NSWindow {
         self.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
         self.isReleasedWhenClosed = false
         
-        setupLayers(size: screen.frame.size)
+        setupLayers(size: Self.frame(for: screen).size)
         bindSettings()
         applyAllSettings(forceBlur: true)
     }
@@ -164,38 +170,7 @@ final class OverlayWindow: NSWindow {
     }
     
     private func applyPresetMask(_ preset: PolarisePreset) {
-        switch preset {
-        case .medium: applyGradientMask()
-        case .deep:   removeGradientMask()
-        }
-    }
-
-    /// Applies a gradient mask that keeps the blur fully opaque at the bottom
-    /// and fades it progressively to transparent toward the menu bar.
-    ///
-    /// CALayer mask convention: black (alpha = 1) → content visible,
-    ///                          clear (alpha = 0) → content hidden.
-    ///
-    /// CAGradientLayer unit coordinates on a non-flipped NSView layer:
-    ///   (0.5, 0) = bottom centre,  (0.5, 1) = top centre.
-    private func applyGradientMask() {
-        let mask = CAGradientLayer()
-
-        // Three stops: solid for the bottom ~65 %, then a smooth ease-out
-        // fade through the top 35 % toward the menu bar.
-        mask.colors    = [NSColor.black.cgColor,
-                          NSColor.black.cgColor,
-                          NSColor.clear.cgColor]
-        mask.locations = [0.0, 0.65, 1.0]
-        mask.startPoint = CGPoint(x: 0.5, y: 0.0)  // bottom
-        mask.endPoint   = CGPoint(x: 0.5, y: 1.0)  // top (menu bar)
-        mask.frame = rootView.bounds
-
-        rootView.layer?.mask = mask
-        gradientMaskLayer = mask
-    }
-
-    private func removeGradientMask() {
+        // Keep blur coverage uniform across the display for every preset.
         rootView.layer?.mask = nil
         gradientMaskLayer = nil
     }

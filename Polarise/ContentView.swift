@@ -745,7 +745,7 @@ struct ContentView: View {
                         appIcon(for: bundleID)
                             .frame(width: 36, height: 36)
                             .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
-                            .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(.white.opacity(0.15), lineWidth: 0.75))
+                            .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(.white.opacity(0.05), lineWidth: 0.75))
                         Text(appDisplayName(for: bundleID))
                             .font(.subheadline).lineLimit(1)
                         Spacer()

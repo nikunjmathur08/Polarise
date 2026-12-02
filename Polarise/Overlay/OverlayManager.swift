@@ -130,7 +130,7 @@ final class OverlayManager: ObservableObject {
             }
             let displayID = CGDirectDisplayID(screenNumber.uint32Value)
             let window = OverlayWindow(screen: screen, settings: settings)
-            window.setFrame(screen.frame, display: true)
+            window.setFrame(OverlayWindow.frame(for: screen), display: true)
             windows[displayID] = window
         }
         
