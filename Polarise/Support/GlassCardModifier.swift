@@ -23,13 +23,13 @@ struct GlassCardModifier: ViewModifier {
             switch style {
             case .card(let radius):
                 content
-                    .glassEffect(.regular, in: .rect(cornerRadius: radius))
+                    .glassEffect(.regular.tint(Color.black.opacity(0.24)), in: .rect(cornerRadius: radius))
             case .capsule:
                 content
-                    .glassEffect(.regular, in: .capsule)
+                    .glassEffect(.regular.tint(Color.black.opacity(0.24)), in: .capsule)
             case .circle:
                 content
-                    .glassEffect(.regular, in: .circle)
+                    .glassEffect(.regular.tint(Color.black.opacity(0.24)), in: .circle)
             }
         } else {
             switch style {

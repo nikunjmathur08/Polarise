@@ -101,6 +101,7 @@ struct ContentView: View {
             .contentShape(Rectangle())
             .frame(maxHeight: maximumPanelHeight)
         }
+        .preferredColorScheme(.dark)
         .animation(.spring(response: 0.58, dampingFraction: 0.84), value: showGestureSettings)
         .animation(.spring(response: 0.58, dampingFraction: 0.84), value: showKeyboardShortcuts)
         .onChange(of: showGestureSettings) { _, _ in
